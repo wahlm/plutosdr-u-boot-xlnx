@@ -382,7 +382,7 @@
 			"echo Copying Linux from SD to RAM... && " \
 			"load mmc 0 ${fit_load_address} ${kernel_image} && " \
 			"load mmc 0 ${devicetree_load_address} ${devicetree_image} && " \
-			"load usb 0 ${ramdisk_load_address} ${ramdisk_image} && " \
+			"load mmc 0 ${ramdisk_load_address} ${ramdisk_image} && " \
 			"run adi_loadvals; " \
 			"envversion;setenv bootargs console=ttyPS0,115200 maxcpus=${maxcpus} rootfstype=ramfs root=/dev/ram0 rw quiet loglevel=4 clk_ignore_unused uboot=\"${uboot-version}\" && " \
 			"bootm ${fit_load_address} ${ramdisk_load_address} ${devicetree_load_address}; " \
