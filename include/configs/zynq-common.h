@@ -316,9 +316,16 @@
 				"saveenv; " \
 			"fi; " \
 		"fi; \0" \
-	"adi_loadvals=fdt addr ${fit_load_address} && fdt get value fdt_choosen /configurations/${fit_config}/ fdt && " \
-		"fdt get addr fdtaddr /images/${fdt_choosen} data && fdt addr ${fdtaddr}; "\
-		"fdt get value model / model; " \
+	"adi_loadvals=" \
+		"if test \"${modeboot}\" = \"sdboot\"; then " \
+			"echo \"Loading devicetree using simple method...\"; " \
+			"fdt addr ${devicetree_load_address}; " \
+		"else " \
+			"echo \"Loading devicetree from FIT image...\"; " \
+			"fdt addr ${fit_load_address} && fdt get value fdt_choosen /configurations/${fit_config}/ fdt && " \
+			"fdt get addr fdtaddr /images/${fdt_choosen} data && fdt addr ${fdtaddr}; "\
+			"fdt get value model / model; " \
+		"fi; " \
 		"if test \"${model}\" \> \"Analog Devices Pluto\"; then " \
 			"run adi_loadvals_pluto; " \
 		"fi; \0" \
@@ -368,6 +375,16 @@
 			"load usb 0 ${fit_load_address} ${kernel_image} && " \
 			"load usb 0 ${devicetree_load_address} ${devicetree_image} && " \
 			"load usb 0 ${ramdisk_load_address} ${ramdisk_image} && " \
+			"bootm ${fit_load_address} ${ramdisk_load_address} ${devicetree_load_address}; " \
+		"fi\0" \
+	"sdboot=if mmcinfo; then " \
+			"run uenvboot; " \
+			"echo Copying Linux from SD to RAM... && " \
+			"load mmc 0 ${fit_load_address} ${kernel_image} && " \
+			"load mmc 0 ${devicetree_load_address} ${devicetree_image} && " \
+			"load usb 0 ${ramdisk_load_address} ${ramdisk_image} && " \
+			"run adi_loadvals; " \
+			"envversion;setenv bootargs console=ttyPS0,115200 maxcpus=${maxcpus} rootfstype=ramfs root=/dev/ram0 rw quiet loglevel=4 clk_ignore_unused uboot=\"${uboot-version}\" && " \
 			"bootm ${fit_load_address} ${ramdisk_load_address} ${devicetree_load_address}; " \
 		"fi\0" \
 	DFU_ALT_INFO \
